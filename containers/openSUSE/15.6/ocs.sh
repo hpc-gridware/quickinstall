@@ -17,7 +17,7 @@ set -e  # Exit on error
 #set -u  # Treat unset variables as errors
 
 # Default version - can be overridden by environment variable
-OCS_VERSION="${OCS_VERSION:-9.1.7}"
+OCS_VERSION="${OCS_VERSION:-9.1.8}"
 
 # Since 9.1.6 packages are published on open.clusterscheduler.io. Older
 # versions keep their classic hpc-gridware.com links; set
@@ -414,12 +414,12 @@ get_download_urls() {
                     ;;
             esac
             ;;
-        "9.1.6"|"9.1.7")
+        "9.1.6"|"9.1.7"|"9.1.8")
             get_clusterscheduler_url "$version" "$arch"
             ;;
         *)
             echo "ERROR: Unsupported OCS version: $version" >&2
-            echo "Supported versions: 9.0.5, 9.0.6, 9.0.7, 9.0.8, 9.0.9, 9.0.10, 9.0.11, 9.0.12, 9.1.0, 9.1.1, 9.1.2, 9.1.3, 9.1.4, 9.1.5, 9.1.6, 9.1.7" >&2
+            echo "Supported versions: 9.0.5, 9.0.6, 9.0.7, 9.0.8, 9.0.9, 9.0.10, 9.0.11, 9.0.12, 9.1.0, 9.1.1, 9.1.2, 9.1.3, 9.1.4, 9.1.5, 9.1.6, 9.1.7, 9.1.8" >&2
             exit 1
             ;;
     esac
@@ -1149,12 +1149,12 @@ main() {
 
     # Validate version before proceeding
     case "$OCS_VERSION" in
-        "9.0.5"|"9.0.6"|"9.0.7"|"9.0.8"|"9.0.9"|"9.0.10"|"9.0.11"|"9.0.12"|"9.1.0"|"9.1.1"|"9.1.2"|"9.1.3"|"9.1.4"|"9.1.5"|"9.1.6"|"9.1.7")
+        "9.0.5"|"9.0.6"|"9.0.7"|"9.0.8"|"9.0.9"|"9.0.10"|"9.0.11"|"9.0.12"|"9.1.0"|"9.1.1"|"9.1.2"|"9.1.3"|"9.1.4"|"9.1.5"|"9.1.6"|"9.1.7"|"9.1.8")
             # Supported versions
             ;;
         *)
             echo "ERROR: Unsupported version: $OCS_VERSION"
-            echo "Supported versions: 9.0.5, 9.0.6, 9.0.7, 9.0.8, 9.0.9, 9.0.10, 9.0.11, 9.0.12, 9.1.0, 9.1.1, 9.1.2, 9.1.3, 9.1.4, 9.1.5, 9.1.6, 9.1.7"
+            echo "Supported versions: 9.0.5, 9.0.6, 9.0.7, 9.0.8, 9.0.9, 9.0.10, 9.0.11, 9.0.12, 9.1.0, 9.1.1, 9.1.2, 9.1.3, 9.1.4, 9.1.5, 9.1.6, 9.1.7, 9.1.8"
             echo "Usage: OCS_VERSION=9.0.6 $0"
             exit 1
             ;;

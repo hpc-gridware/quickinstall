@@ -54,6 +54,30 @@ hostnames; `qacct -j <id>` has one record for the master task and one per
 `qrsh -inherit` task (because of `accounting_summary FALSE`; with `TRUE`,
 the `make` default, there is a single summed record).
 
+## Layout per job: -par and -scope
+
+OCS 9.1 lets a job override the PE's `allocation_rule` with
+`-par <allocation_rule>`, for the whole job or, after `-scope master` or
+`-scope slave`, for the master task or the slave tasks only (`man qsub`;
+not checked on 9.0, read its `man qsub` first). One PE can then serve
+several layouts. Quote `$` rules for the shell. Tested on 9.1.8 with the
+`$fill_up` PE `mpi` above, 3 nodes:
+
+| Submit | Slots granted |
+|---|---|
+| `-pe mpi 4` | 4 on one host (`$fill_up`) |
+| `-pe mpi 3 -par 1` | 1 on each of 3 hosts |
+| `-pe mpi 6 -par '$round_robin'` | 2 on each host |
+| `-pe mpi 4 -par 2` (with `pe-test.sh`) | 2 hosts with 2 slots each |
+| `-pe mpi 5 -scope master -par 1 -scope slave -par 2` | master task alone on one host, 2 slots on each of the two others |
+
+The last form is for solvers whose master must run apart from the
+workers; add `-q` per scope to put it into another queue (`-scope master
+... -q master.q -scope slave ... -q slave.q`). The slot count must fit the
+rule: `-pe mpi 4 -par 5` is rejected (`only offers 0 slots`, also with
+`qsub -w v`). Check the layout with `qstat -g t` (one `MASTER` line, one
+`SLAVE` line per slot) or `$PE_HOSTFILE`.
+
 ## With Open MPI
 
 The images contain no MPI. On the 3-node sandbox install it on every node

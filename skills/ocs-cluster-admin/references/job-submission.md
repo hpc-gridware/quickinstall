@@ -83,7 +83,9 @@ qsub -terse -t 1-100 -hold_jid_ad "$arr" post.sh   # task i waits for task i
 
 - `-pe <pe> <n>`: the PE's `allocation_rule` decides how the n slots spread
   over hosts (`qconf -sp <pe>`). `$PE_HOSTFILE` in the job lists hosts and
-  slots; `$NSLOTS` the total.
+  slots; `$NSLOTS` the total. OCS 9.1: `-par <rule>` overrides the rule
+  for one job, `-scope master|slave -par <rule>` per task type (examples in
+  `ocs-workload-recipes`, `references/engineering-mpi.md`).
 - Memory: `h_vmem` is a hard per-slot limit (RLIMIT_AS: allocations
   above it fail);
   `mem_free` is a scheduling request only, unless it was made consumable.

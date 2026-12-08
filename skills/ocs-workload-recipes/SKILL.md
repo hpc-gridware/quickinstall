@@ -22,7 +22,7 @@ workload needs, submit commands, the expected result and how to check it.
 |---|---|---|
 | EDA (chip design verification, simulation regressions) | `references/eda.md` | License consumables, per-user and per-project quotas, large arrays, priorities |
 | Bioinformatics (Nextflow, Snakemake, DRMAA) | `references/bioinformatics.md` | Executor configuration, memory and PE mapping, many short jobs |
-| Engineering / MPI (CAE, CFD, FEA) | `references/engineering-mpi.md` | PE layout across hosts, tight integration, exclusive hosts |
+| Engineering / MPI (CAE, CFD, FEA) | `references/engineering-mpi.md` | PE layout across hosts, per-job layout (`-par`, `-scope`), tight integration, exclusive hosts |
 | Generic HPC | `references/hpc-generic.md` | Arrays, dependencies, runtime and memory limits, GPUs |
 | AI agents in and on the cluster | `references/agents-in-cluster.md` | Agent as a job, agents submitting jobs, quotas, least privilege |
 

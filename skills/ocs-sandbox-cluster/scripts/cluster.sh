@@ -27,7 +27,8 @@
 # errors; "exec" returns the exit code of the command (124: time limit hit).
 set -u
 
-script_dir="$(cd "$(dirname "$0")" && pwd)"
+# -P: the skill may be installed as a symlink (for example ~/.agents/skills).
+script_dir="$(cd "$(dirname "$0")" && pwd -P)"
 repo_dir="${QUICKINSTALL_DIR:-$(cd "$script_dir/../../.." && pwd)}"
 workdir="${OCS_SANDBOX_DIR:-./.ocs-sandbox}"
 owner_label="io.hpc-gridware.ocs-sandbox.workdir"

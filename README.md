@@ -105,14 +105,28 @@ Two Claude Code subagents come with it: `ocs-sandbox-operator` (runs the
 sandbox and reports briefly) and `ocs-change-reviewer` (read-only review of
 change reports).
 
-Other agents (Codex, Copilot, Gemini CLI, Cursor) read the same skills in
-Agent Skills format: copy `skills/<name>` into your project's
-`.agents/skills/`, or use a skills installer such as
-`npx skills add hpc-gridware/quickinstall` and pick the skills from
-`skills/` (`.agents/skills/ocs-version-bump` is for maintainers of this
-repository). The skills' scripts need Docker
-and the `containers/` directory of this repository; clone the repository
-and set `QUICKINSTALL_DIR` to it when the skills live elsewhere.
+### Codex (ChatGPT) and other agents
+
+Codex, Copilot, Gemini CLI and Cursor read the same skills in Agent
+Skills format. The skills need Docker and a shell on your machine, so they
+work in local agents such as the Codex CLI, IDE extension or desktop app,
+not in the ChatGPT web chat. Link them into your personal skills directory:
+
+```sh
+git clone https://github.com/hpc-gridware/quickinstall ~/quickinstall
+mkdir -p ~/.agents/skills
+for s in ~/quickinstall/skills/ocs-*; do ln -s "$s" ~/.agents/skills/; done
+```
+
+Restart the agent and ask, for example, "start a single node OCS sandbox
+and run the smoke test". Update with `git -C ~/quickinstall pull`. For one
+project only, link them into that project's `.agents/skills/` instead.
+
+The scripts find the `containers/` directory of the checkout through the
+links. If you copy the skills instead, or use a skills installer such as
+`npx skills add hpc-gridware/quickinstall`, set `QUICKINSTALL_DIR` to a
+checkout. Pick the skills from `skills/`; `.agents/skills/ocs-version-bump`
+is for maintainers of this repository.
 
 The sandboxes need Docker and act only on containers they created. Clusters
 are created in `./.ocs-sandbox/` of the current project.

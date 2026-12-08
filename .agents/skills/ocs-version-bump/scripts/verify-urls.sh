@@ -32,8 +32,9 @@ for pair in lx-amd64:bin-lx-amd64 lx-arm64:bin-lx-arm64 ulx-amd64:bin-ulx-amd64 
 done
 
 unknown="$(bash -c ". '$functions_file' >/dev/null; get_download_urls 99.99.99 lx-amd64" 2>&1)"
-if echo "$unknown" | grep -q "Supported versions: .*, $version\$"; then
-    echo "OK    unknown version rejected, list ends with $version"
+# The list contains the version; for a new default it is the last entry.
+if echo "$unknown" | grep -Eq "Supported versions: (.*, )?$version(,|\$)"; then
+    echo "OK    unknown version rejected, list contains $version"
 else
     echo "FAIL  unknown-version message: $unknown"
     failures=$((failures + 1))

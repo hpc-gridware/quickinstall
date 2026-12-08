@@ -45,8 +45,8 @@ of the command, 124 when its time limit was hit.
 | Try commands, config, a version, a quick job test | `--nodes 1` (default): one container, runs as root, about 3 min |
 | Several exec hosts, host groups, PEs across nodes, MPI, sshd, user `gridware` | `--nodes 3`: `ocs-master`, `ocs-worker1`, `ocs-worker2` on 10.100.0.10-12, about 5 min |
 
-- `--version X.Y.Z` (9.0.5 to 9.1.8, default the latest; see the
-  quickinstall README for the list). `--distro rocky` (default) or
+- `--version X.Y.Z` (9.0.5 to 9.0.14 and 9.1.0 to 9.1.8, default the
+  latest 9.1; `sh ocs.sh` with an unknown version prints the list). `--distro rocky` (default) or
   `opensuse`.
 - MUNGE and slurm-shim are on, TLS is on from 9.1.7. Opt out with
   environment variables on the first start, for example

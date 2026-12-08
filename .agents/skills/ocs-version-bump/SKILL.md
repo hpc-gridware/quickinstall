@@ -50,6 +50,16 @@ This checks that all five packages (`bin-lx-amd64`, `bin-lx-arm64`,
 `bin-ulx-amd64`, `common`, `doc`) answer with gzip data. Stop if any is
 missing, because the installer would fail for users on that architecture.
 
+### Release of an older branch (for example 9.0.14)
+
+The default stays. `bump-version.sh` does not apply; edit the three
+identical `ocs.sh` copies by hand, four lines each: add the version to the
+stable-URL case `"9.1.6"|...` in `get_download_urls()` (open.clusterscheduler.io
+also hosts 9.0.x), to the validation case in `main()` and to both
+"Supported versions" messages, keeping the list sorted. Then continue with
+steps 2, 4 and 5 for that version. The `9.0.*` globs already turn MUNGE and
+TLS off, so run the smoke test with `EXPECT_SECURITY=none`.
+
 ## 3. Bump
 
 ```sh

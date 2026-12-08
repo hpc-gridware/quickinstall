@@ -1,0 +1,12 @@
+# Sandbox clusters created by skills/ocs-sandbox-cluster/scripts/cluster.sh
+.ocs-sandbox/
+
+# skill-creator and claude plugin eval output
+*-workspace/
+evals/results/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+.DS_Store
+*.swp

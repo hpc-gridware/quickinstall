@@ -1,7 +1,9 @@
 # quickinstall
 
-Scripts for a simple and automatic installation of Open Cluster Scheduler in 
-VMs or containers.
+Scripts for a simple and automatic installation of Open Cluster Scheduler
+(OCS, formerly known as Sun Grid Engine) in VMs or containers, plus agent
+skills that let AI coding agents build and drive disposable OCS test
+clusters (see "Using with AI agents").
 
 ## Example
 
@@ -69,3 +71,48 @@ ocs-worker1             lx-arm64       14     1    14    14   2.18    7.7G    3.
 ocs-worker2             lx-arm64       14     1    14    14   2.18    7.7G    3.2G 1024.0M     0.0
 ocs-master:/ #
 ```
+
+## Using with AI agents
+
+This repository is also a Claude Code plugin, `open-cluster-scheduler-sandbox`:
+agent skills to create disposable Open Cluster Scheduler (formerly known as
+Sun Grid Engine) and Gridware Cluster Scheduler clusters in Docker, configure
+queues, parallel environments, consumables and resource quotas with `qconf`,
+rehearse configuration changes and upgrades with snapshots, diffs and
+rollback, and run EDA, bioinformatics (Nextflow, Snakemake), MPI and agent
+workloads on them.
+
+In Claude Code:
+
+```
+/plugin marketplace add hpc-gridware/quickinstall
+/plugin install open-cluster-scheduler-sandbox@open-cluster-scheduler-sandbox
+```
+
+Then ask for example "start a 3-node OCS 9.1.8 sandbox and show that jobs
+run on every node" or "rehearse raising all.q to 4 slots and write a change
+report with rollback".
+
+| Skill | Use |
+|---|---|
+| `ocs-sandbox-cluster` | Create, check, use, reset and remove sandbox clusters (`scripts/cluster.sh`) |
+| `ocs-cluster-admin` | Non-interactive `qconf`, job submission, Slurm/PBS/LSF to OCS mapping |
+| `ocs-config-change` | Snapshot, change, test, diff, roll back, change report; read-only production export |
+| `ocs-upgrade-rehearsal` | Old and new version side by side, carry configuration over, compare |
+| `ocs-workload-recipes` | EDA, bioinformatics, MPI, generic HPC and AI agent test workloads |
+
+Two Claude Code subagents come with it: `ocs-sandbox-operator` (runs the
+sandbox and reports briefly) and `ocs-change-reviewer` (read-only review of
+change reports).
+
+Other agents (Codex, Copilot, Gemini CLI, Cursor) read the same skills in
+Agent Skills format: copy `skills/<name>` into your project's
+`.agents/skills/`, or use a skills installer such as
+`npx skills add hpc-gridware/quickinstall` and pick the skills from
+`skills/` (`.agents/skills/ocs-version-bump` is for maintainers of this
+repository). The skills' scripts need Docker
+and the `containers/` directory of this repository; clone the repository
+and set `QUICKINSTALL_DIR` to it when the skills live elsewhere.
+
+The sandboxes need Docker and act only on containers they created. Clusters
+are created in `./.ocs-sandbox/` of the current project.

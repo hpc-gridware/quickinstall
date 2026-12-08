@@ -1,0 +1,4 @@
+
+#node01:
+mailer                       /bin/mail
+xterm                        /usr/bin/X11/xterm

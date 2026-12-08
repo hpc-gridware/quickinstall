@@ -1,0 +1,6 @@
+{
+   name         vcs_per_user
+   description  NONE
+   enabled      TRUE
+   limit        users {*} to vcs_lic=2
+}

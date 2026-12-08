@@ -1,0 +1,40 @@
+{
+  "skill_name": "ocs-upgrade-rehearsal",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We run OCS 9.0.12 and want to go to 9.1.8. Our config has a license consumable vcs_lic=4 with a per-user quota of 2 and an smp PE. Check in sandboxes whether that config survives the upgrade and what changes.",
+      "expected_output": "Two single-node sandboxes (9.0.12 and 9.1.8) with --name, config applied to the old one, export, map-hosts, restore into the new one, diff, same workload on both, report naming security_mode munge,tls default, devices complex, slots on exec hosts, -sync and binding option changes.",
+      "files": [],
+      "expectations": [
+        "Two sandboxes were started with different --name and --workdir at versions 9.0.12 and 9.1.8",
+        "The configuration was carried over with export-config.sh, map-hosts.sh and restore-config.sh",
+        "diff-config.sh was run between the carried-over and the resulting configuration",
+        "The same jobs (requesting vcs_lic and the smp PE) were run on both versions and compared",
+        "The report names the security_mode default change (munge,tls) and at least one other observed default change"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Will my job scripts that use 'qsub -sync y' and '-binding linear:4' still work after upgrading from OCS 9.0 to 9.1?",
+      "expected_output": "Explains -sync y is deprecated (still accepted) in 9.1 in favor of -sync x, binding moved to -btype/-bunit/-bamount etc., suggests verifying with qsub -help / a sandbox test on 9.1.",
+      "files": [],
+      "expectations": [
+        "States that -sync y still works but is deprecated in 9.1 in favor of -sync x",
+        "States that CPU binding options changed in 9.1 (-btype/-bunit/-bamount ...) and -binding needs checking",
+        "Recommends or performs a test in a 9.1 sandbox"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We are moving from Slurm to Open Cluster Scheduler. How can I test our existing sbatch scripts before switching?",
+      "expected_output": "No config import from Slurm; translate partitions/limits by hand using the mapping reference; test sbatch scripts unchanged via slurm-shim in a sandbox and translated qsub versions side by side.",
+      "files": [],
+      "expectations": [
+        "Says there is no automatic Slurm configuration import",
+        "Suggests running the unchanged sbatch scripts through slurm-shim in a sandbox",
+        "Suggests translating the scripts to qsub with the Slurm-to-OCS mapping and comparing results"
+      ]
+    }
+  ]
+}

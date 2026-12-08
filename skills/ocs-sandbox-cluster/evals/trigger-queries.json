@@ -1,0 +1,66 @@
+[
+  {
+    "query": "i need a quick throwaway grid engine cluster on my mac to try a few qsub options, docker is installed",
+    "should_trigger": true
+  },
+  {
+    "query": "spin up a 3 node OCS 9.1.7 test cluster with munge but without TLS so I can reproduce a customer ticket",
+    "should_trigger": true
+  },
+  {
+    "query": "is the test cluster in .ocs-sandbox still healthy? jobs seemed slow earlier",
+    "should_trigger": true
+  },
+  {
+    "query": "my sandbox jobs are all stuck in qw since this morning, the laptop was closed overnight",
+    "should_trigger": true
+  },
+  {
+    "query": "tear down the ocs sandbox and delete everything including volumes, I'm done with it",
+    "should_trigger": true
+  },
+  {
+    "query": "can you give me an SGE environment where I can safely play with qconf without breaking anything real",
+    "should_trigger": true
+  },
+  {
+    "query": "start a Gridware Cluster Scheduler test cluster using the gcs tarballs in ~/Downloads/gcs-9.1.8",
+    "should_trigger": true
+  },
+  {
+    "query": "reset the sandbox cluster to a clean state, someone messed up the queues",
+    "should_trigger": true
+  },
+  {
+    "query": "our production OCS master qmaster01 is not responding, users can't submit, what do I check first",
+    "should_trigger": false
+  },
+  {
+    "query": "write a docker compose file for a postgres plus redis dev setup",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I set up a slurm cluster with slurmctld and two compute nodes on bare metal",
+    "should_trigger": false
+  },
+  {
+    "query": "explain the difference between qsub -l h_vmem and mem_free",
+    "should_trigger": false
+  },
+  {
+    "query": "create a kubernetes job that runs a python script every hour",
+    "should_trigger": false
+  },
+  {
+    "query": "translate this sbatch script to qsub for me",
+    "should_trigger": false
+  },
+  {
+    "query": "my docker desktop says disk full, how do I clean it up",
+    "should_trigger": false
+  },
+  {
+    "query": "what does the qmaster messages file error 'commlib error: got select error' mean on our cluster",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "query": "run an EDA style regression on the test cluster that respects a license limit of 4 vcs licenses",
+    "should_trigger": true
+  },
+  {
+    "query": "how do I run our nf-core pipelines on open cluster scheduler, which executor settings do I need",
+    "should_trigger": true
+  },
+  {
+    "query": "test an MPI job across the 3 sandbox nodes to see how the PE spreads the slots",
+    "should_trigger": true
+  },
+  {
+    "query": "snakemake on SGE: what is the right executor plugin and submit command",
+    "should_trigger": true
+  },
+  {
+    "query": "we want an AI agent to run as a long-running job on the cluster and submit its own jobs, how do we configure that safely",
+    "should_trigger": true
+  },
+  {
+    "query": "give me a realistic bioinformatics workload to validate our new memory limits on the grid engine sandbox",
+    "should_trigger": true
+  },
+  {
+    "query": "show that a coverage merge only starts after all regression tasks finished",
+    "should_trigger": true
+  },
+  {
+    "query": "set up the sandbox for CFD solver jobs that need whole nodes",
+    "should_trigger": true
+  },
+  {
+    "query": "write a nextflow pipeline that aligns reads with bwa (no cluster involved, local executor)",
+    "should_trigger": false
+  },
+  {
+    "query": "add a parallel environment named smp",
+    "should_trigger": false
+  },
+  {
+    "query": "start the sandbox cluster",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I install openmpi on ubuntu 24.04",
+    "should_trigger": false
+  },
+  {
+    "query": "write a slurm sbatch script for a GPU training job on our slurm site",
+    "should_trigger": false
+  },
+  {
+    "query": "explain what EDA stands for in chip design",
+    "should_trigger": false
+  },
+  {
+    "query": "set up an airflow DAG that runs every night",
+    "should_trigger": false
+  },
+  {
+    "query": "compare our config between OCS 9.0 and 9.1",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "skill_name": "ocs-workload-recipes",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Show me in the OCS sandbox (3 nodes) that an EDA regression of 20 simulations never uses more than 4 VCS licenses, and that a coverage merge job only starts when the regression is done.",
+      "expected_output": "License consumable and capacity, throttled array with -l vcs_lic=1, merge job with -hold_jid, checks: never more than 4 running, merge start after all tasks end.",
+      "files": [],
+      "expectations": [
+        "A consumable license complex with capacity 4 was configured non-interactively",
+        "The regression was submitted as an array job requesting -l vcs_lic=1",
+        "The merge job used -hold_jid on the regression job",
+        "The agent checked running license use (qstat sampling or qstat -F) and the merge start time against task end times (qacct)"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write me a nextflow.config to run our pipelines on Open Cluster Scheduler. Multi-threaded tasks must stay on one host.",
+      "expected_output": "process.executor = 'sge', penv pointing to a $pe_slots PE (with the qconf commands to create it if needed), queueSize/pollInterval, note on memory mapping and the shared work directory.",
+      "files": [],
+      "expectations": [
+        "Sets process.executor = 'sge'",
+        "Sets penv to a PE with allocation_rule $pe_slots and shows how to create or check it",
+        "Mentions that the work directory must be on a shared file system",
+        "Mentions how the memory directive maps to a Grid Engine resource"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We want Claude agents to submit jobs to our OCS cluster. How should we set up the cluster so an agent cannot flood it, and how should the agent wait for its jobs?",
+      "expected_output": "Per-agent project, RQS limit, max_u_jobs, non-manager user, accounting via qacct -P; agent waits with qsub -sync y under timeout or bounded polling, treats Eqw as failure, reads qacct after a delay.",
+      "files": [],
+      "expectations": [
+        "Recommends a dedicated project and a resource quota (RQS) for agent jobs",
+        "Recommends a non-manager user for the agent",
+        "Describes bounded waiting (qsub -sync with timeout or polling with interval and limit)",
+        "Mentions Eqw handling or qacct-based result checking"
+      ]
+    }
+  ]
+}

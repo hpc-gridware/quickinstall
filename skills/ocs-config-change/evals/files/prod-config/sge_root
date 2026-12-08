@@ -1,0 +1,1 @@
+SGE_ROOT=/opt/ocs; export SGE_ROOT

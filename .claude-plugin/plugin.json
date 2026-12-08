@@ -1,0 +1,31 @@
+{
+  "name": "open-cluster-scheduler-sandbox",
+  "displayName": "Open Cluster Scheduler Sandbox",
+  "version": "0.1.0",
+  "description": "Disposable Open Cluster Scheduler (formerly known as Sun Grid Engine) and Gridware Cluster Scheduler test clusters in Docker, with agent skills to create them, configure queues and resources, rehearse configuration changes and upgrades, and run HPC, EDA, bioinformatics and MPI test workloads.",
+  "author": {
+    "name": "HPC-Gridware",
+    "url": "https://www.hpc-gridware.com"
+  },
+  "homepage": "https://github.com/hpc-gridware/quickinstall",
+  "repository": "https://github.com/hpc-gridware/quickinstall",
+  "license": "Apache-2.0",
+  "keywords": [
+    "open-cluster-scheduler",
+    "ocs",
+    "gridware-cluster-scheduler",
+    "gcs",
+    "sun-grid-engine",
+    "sge",
+    "grid-engine",
+    "son-of-grid-engine",
+    "univa-grid-engine",
+    "uge",
+    "hpc",
+    "job-scheduler",
+    "slurm",
+    "qsub",
+    "docker",
+    "test-cluster"
+  ]
+}

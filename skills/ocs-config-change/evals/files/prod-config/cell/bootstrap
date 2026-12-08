@@ -1,0 +1,15 @@
+# Version: 9.0.12
+#
+admin_user              none
+default_domain          none
+ignore_fqdn             true
+spooling_method         classic
+spooling_lib            libspoolc
+spooling_params         /opt/ocs/default/common;/opt/ocs/default/spool/master
+binary_path             /opt/ocs/bin
+qmaster_spool_dir       /opt/ocs/default/spool/master
+security_mode           none
+listener_threads        4
+worker_threads          4
+reader_threads          4
+scheduler_threads       1

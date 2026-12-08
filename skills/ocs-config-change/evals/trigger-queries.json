@@ -1,0 +1,66 @@
+[
+  {
+    "query": "before I change the scheduler interval on production I want to test it on a sandbox and get a rollback plan",
+    "should_trigger": true
+  },
+  {
+    "query": "diff the OCS configuration before and after my queue change in the sandbox",
+    "should_trigger": true
+  },
+  {
+    "query": "we need change management evidence for raising all.q slots to 16, can you rehearse it and write the report",
+    "should_trigger": true
+  },
+  {
+    "query": "here is a qconf export of prod in /tmp/prod-config, load it into the test cluster and tell me what breaks",
+    "should_trigger": true
+  },
+  {
+    "query": "snapshot the grid engine config of the sandbox so I can roll back later",
+    "should_trigger": true
+  },
+  {
+    "query": "what happens to pending jobs if I lower the slots of all.q from 10 to 4, test it",
+    "should_trigger": true
+  },
+  {
+    "query": "roll back the sandbox config to the snapshot from this morning",
+    "should_trigger": true
+  },
+  {
+    "query": "prepare a read-only export of our production OCS configuration that I can send to support",
+    "should_trigger": true
+  },
+  {
+    "query": "add a queue gpu.q with 4 slots",
+    "should_trigger": false
+  },
+  {
+    "query": "start a 3 node OCS sandbox",
+    "should_trigger": false
+  },
+  {
+    "query": "upgrade our cluster from OCS 9.0 to 9.1, will the config survive",
+    "should_trigger": false
+  },
+  {
+    "query": "git diff my terraform changes and write a change summary",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I back up the postgres database before a schema migration",
+    "should_trigger": false
+  },
+  {
+    "query": "write an ansible playbook that sets sysctl values on all compute nodes",
+    "should_trigger": false
+  },
+  {
+    "query": "show me qstat output for all users",
+    "should_trigger": false
+  },
+  {
+    "query": "review this pull request for the slurm.conf change",
+    "should_trigger": false
+  }
+]

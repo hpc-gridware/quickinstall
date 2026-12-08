@@ -1,0 +1,66 @@
+[
+  {
+    "query": "we are on OCS 9.0.12, plan is 9.1.8 next month, can you check if our config still works on the new version",
+    "should_trigger": true
+  },
+  {
+    "query": "compare how the same job script behaves on OCS 9.1.5 and 9.1.8",
+    "should_trigger": true
+  },
+  {
+    "query": "we're migrating from Univa Grid Engine 8.6 to Open Cluster Scheduler, how do we test our configuration first",
+    "should_trigger": true
+  },
+  {
+    "query": "will our qsub wrapper scripts break when we upgrade to 9.1",
+    "should_trigger": true
+  },
+  {
+    "query": "what defaults changed between OCS 9.0 and 9.1 that we need to decide on before upgrading",
+    "should_trigger": true
+  },
+  {
+    "query": "moving 300 users from slurm to OCS, how can we test their sbatch scripts before the switch",
+    "should_trigger": true
+  },
+  {
+    "query": "rehearse the upgrade of our SGE 2011 config to the current open cluster scheduler",
+    "should_trigger": true
+  },
+  {
+    "query": "run the old and the new OCS version side by side and diff their configuration",
+    "should_trigger": true
+  },
+  {
+    "query": "bump the default OCS version in quickinstall to 9.1.9",
+    "should_trigger": false
+  },
+  {
+    "query": "upgrade postgres 14 to 16 with pg_upgrade",
+    "should_trigger": false
+  },
+  {
+    "query": "start a single node OCS sandbox with version 9.0.12",
+    "should_trigger": false
+  },
+  {
+    "query": "what's new in python 3.13",
+    "should_trigger": false
+  },
+  {
+    "query": "test this queue slot change before production",
+    "should_trigger": false
+  },
+  {
+    "query": "upgrade all pip packages in my virtualenv",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I upgrade the kubernetes control plane from 1.29 to 1.30",
+    "should_trigger": false
+  },
+  {
+    "query": "add a license consumable to the cluster",
+    "should_trigger": false
+  }
+]

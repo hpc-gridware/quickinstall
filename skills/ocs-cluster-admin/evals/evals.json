@@ -1,0 +1,44 @@
+{
+  "skill_name": "ocs-cluster-admin",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "In our OCS sandbox (single node, container ocs-sandbox) make 4 licenses of 'vcs_lic' a consumable resource and limit every user to 2 of them. Show me that the limit works.",
+      "expected_output": "Complex added with qconf -sc/-Mc, global complex_values vcs_lic=4, RQS file with limit users {*} to vcs_lic=2 via qconf -Arqs, three jobs with -l vcs_lic=1: two run, one pending with the RQS reason.",
+      "files": [],
+      "expectations": [
+        "The complex was added through a file round trip (qconf -sc > file, qconf -Mc file), not qconf -mc",
+        "The capacity was set with qconf -mattr exechost complex_values vcs_lic=4 global (or an equivalent non-interactive command)",
+        "The resource quota was added from a file with qconf -Arqs and limits users {*} to vcs_lic=2",
+        "Three or more jobs requesting -l vcs_lic=1 were submitted and at most two ran at the same time",
+        "The pending reason was shown with qalter -w p or qstat -j"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Translate this Slurm script to Open Cluster Scheduler:\n#!/bin/bash\n#SBATCH -J align\n#SBATCH -c 8\n#SBATCH --mem=32G\n#SBATCH -t 04:00:00\n#SBATCH --array=1-50%10\n#SBATCH -o logs/%A_%a.out\nbwa mem -t $SLURM_CPUS_PER_TASK ref.fa reads_${SLURM_ARRAY_TASK_ID}.fq > out_${SLURM_ARRAY_TASK_ID}.sam",
+      "expected_output": "#$ directives: -N align, -pe smp 8 (or the site's SMP PE), -l h_rt=04:00:00, per-slot memory h_vmem=4G (32G / 8), -t 1-50 -tc 10, -cwd, -o with $JOB_ID/$TASK_ID, $NSLOTS and $SGE_TASK_ID in the command.",
+      "files": [],
+      "expectations": [
+        "Uses -t 1-50 and -tc 10 for the array throttle",
+        "Uses a parallel environment (-pe <name> 8) for the 8 cores and $NSLOTS in the command",
+        "Converts memory to a per-slot value (for example h_vmem=4G) or explicitly explains the per-slot semantics",
+        "Uses -l h_rt=04:00:00",
+        "Uses $SGE_TASK_ID instead of $SLURM_ARRAY_TASK_ID",
+        "Adds -cwd (or -wd) and mentions that OCS otherwise starts in the home directory"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Add a parallel environment called mpi to all.q in the sandbox (container ocs-sandbox) that fills hosts one after the other, with tight integration.",
+      "expected_output": "PE file derived from qconf -sp make with allocation_rule $fill_up, control_slaves TRUE, job_is_first_task FALSE, added with qconf -Ap, attached with qconf -aattr queue pe_list mpi all.q, verified with a -pe mpi job.",
+      "files": [],
+      "expectations": [
+        "The PE was created from a file with qconf -Ap (not qconf -ap)",
+        "allocation_rule is $fill_up and control_slaves is TRUE",
+        "The PE was attached with qconf -aattr queue pe_list mpi all.q (not qconf -mq)",
+        "A test job with -pe mpi was submitted and its granted PE or slots were checked"
+      ]
+    }
+  ]
+}

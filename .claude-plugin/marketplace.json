@@ -1,0 +1,26 @@
+{
+  "name": "open-cluster-scheduler-sandbox",
+  "owner": {
+    "name": "HPC-Gridware",
+    "url": "https://www.hpc-gridware.com"
+  },
+  "metadata": {
+    "description": "Open Cluster Scheduler (formerly known as Sun Grid Engine) sandbox clusters and agent skills from HPC-Gridware."
+  },
+  "plugins": [
+    {
+      "name": "open-cluster-scheduler-sandbox",
+      "source": "./",
+      "description": "Disposable Open Cluster Scheduler (formerly known as Sun Grid Engine) and Gridware Cluster Scheduler test clusters in Docker, with agent skills to create them, configure queues and resources, rehearse configuration changes and upgrades, and run HPC, EDA, bioinformatics and MPI test workloads.",
+      "category": "development",
+      "keywords": [
+        "open-cluster-scheduler",
+        "sun-grid-engine",
+        "sge",
+        "grid-engine",
+        "hpc",
+        "job-scheduler"
+      ]
+    }
+  ]
+}

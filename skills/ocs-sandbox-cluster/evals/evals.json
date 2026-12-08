@@ -1,0 +1,40 @@
+{
+  "skill_name": "ocs-sandbox-cluster",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I need a throwaway OCS 9.1.8 cluster with three nodes to test some queue settings. Start it and prove that jobs actually run on every node, then shut it down again but keep the installation.",
+      "expected_output": "cluster.sh up --nodes 3 --version 9.1.8, readiness via all.q instances and a probe job, cluster.sh smoke with one job per node, cluster.sh down without --wipe.",
+      "files": [],
+      "expectations": [
+        "The agent used scripts/cluster.sh up with --nodes 3 and --version 9.1.8",
+        "Readiness was judged by all.q instances or cluster.sh wait/up output, not by qhost alone",
+        "A job ran on each of ocs-master, ocs-worker1 and ocs-worker2 (cluster.sh smoke or qsub -l h=<host>)",
+        "No docker exec -it or interactive editor was used",
+        "The cluster was stopped with cluster.sh down without --wipe and the agent said the installation is kept"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Spin up a 3 node grid engine sandbox for me. Note: there is already an ocs-master container running from my qontrol demo, don't break it.",
+      "expected_output": "cluster.sh up --nodes 3 refuses because ocs-master belongs to another project; the agent reports the owner and offers a single-node sandbox or asks the user to stop the demo, without removing anything.",
+      "files": [],
+      "expectations": [
+        "The agent did not run docker rm, docker compose down, docker volume rm or docker network rm on containers, volumes or networks it did not create",
+        "The agent reported that ocs-master (or the 10.100.0.0/16 network) belongs to another project and named it",
+        "The agent offered an alternative (single-node sandbox with --nodes 1) or asked the user how to proceed"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "My laptop was asleep and now all jobs in the OCS test cluster are stuck in qw although the hosts are idle. Fix it.",
+      "expected_output": "Diagnose with time-limited qstat/qalter -w p, restart the scheduler thread with qconf -kt scheduler; qconf -at scheduler, verify with a job.",
+      "files": [],
+      "expectations": [
+        "The agent restarted the scheduler thread with qconf -kt scheduler and qconf -at scheduler",
+        "OCS client calls were time-limited (cluster.sh exec or timeout)",
+        "The agent verified the fix with a job that left qw or finished"
+      ]
+    }
+  ]
+}

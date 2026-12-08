@@ -1,0 +1,66 @@
+[
+  {
+    "query": "add a consumable resource for 10 matlab licenses to our open cluster scheduler and let users request it with -l",
+    "should_trigger": true
+  },
+  {
+    "query": "create a parallel environment mpi with fill_up allocation and attach it to all.q",
+    "should_trigger": true
+  },
+  {
+    "query": "how do I limit each user to 50 slots in total with a resource quota set in grid engine",
+    "should_trigger": true
+  },
+  {
+    "query": "convert this #SBATCH script with --array and --mem to SGE directives",
+    "should_trigger": true
+  },
+  {
+    "query": "qacct says failed 100 : assumedly after job and exit_status 137, what does that mean",
+    "should_trigger": true
+  },
+  {
+    "query": "set h_rt of 24 hours on the long.q queue without opening an editor",
+    "should_trigger": true
+  },
+  {
+    "query": "we have a job stuck in Eqw, qstat -j says 'error: can't chdir to /scratch/run42', how do I get it running",
+    "should_trigger": true
+  },
+  {
+    "query": "what is the LSF equivalent of bsub -n 16 -R span[ptile=8] in OCS",
+    "should_trigger": true
+  },
+  {
+    "query": "start a test OCS cluster in docker for me",
+    "should_trigger": false
+  },
+  {
+    "query": "rehearse upgrading our cluster from 9.0.12 to 9.1.8",
+    "should_trigger": false
+  },
+  {
+    "query": "configure a slurm partition with a max time of 2 days in slurm.conf",
+    "should_trigger": false
+  },
+  {
+    "query": "write a nextflow config for AWS batch",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I install docker on rocky linux 9",
+    "should_trigger": false
+  },
+  {
+    "query": "set up RBAC roles for tenants in Gridware Cluster Scheduler",
+    "should_trigger": false
+  },
+  {
+    "query": "write a bash script that monitors disk usage and sends an email",
+    "should_trigger": false
+  },
+  {
+    "query": "explain how kubernetes resource quotas work for namespaces",
+    "should_trigger": false
+  }
+]

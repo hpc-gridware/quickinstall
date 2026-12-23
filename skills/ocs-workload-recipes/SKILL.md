@@ -26,6 +26,8 @@ workload needs, submit commands, the expected result and how to check it.
 | Generic HPC | `references/hpc-generic.md` | Arrays, dependencies, runtime and memory limits, GPUs |
 | AI agents in and on the cluster | `references/agents-in-cluster.md` | Agent as a job, agents submitting jobs, quotas, least privilege |
 
+MPI jobs from Apptainer or Singularity images: `ocs-container-mpi` skill.
+
 ## How to use a recipe
 
 1. Pick the domain, read its file.

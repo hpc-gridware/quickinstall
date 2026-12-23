@@ -22,6 +22,8 @@ doing the task.
   across OCS versions before an upgrade or migration.
 - `skills/ocs-workload-recipes` - test workloads for EDA, bioinformatics
   (Nextflow, Snakemake), MPI and agents running inside the cluster.
+- `skills/ocs-container-mpi` - multi-node MPI jobs from Apptainer images:
+  container queue, job scripts, image recipes, troubleshooting.
 - `.agents/skills/ocs-version-bump` - maintainers: add a new OCS release to
   `ocs.sh`.
 

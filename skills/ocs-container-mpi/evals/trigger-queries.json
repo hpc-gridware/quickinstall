@@ -1,0 +1,66 @@
+[
+  {
+    "query": "run our .sif image with mpirun across several nodes on open cluster scheduler",
+    "should_trigger": true
+  },
+  {
+    "query": "singularity container MPI job on SGE only starts on one node, why",
+    "should_trigger": true
+  },
+  {
+    "query": "how do users submit apptainer images to our grid engine cluster without writing long scripts",
+    "should_trigger": true
+  },
+  {
+    "query": "orted cannot be started on the other hosts when I run mpirun inside the container via qsub",
+    "should_trigger": true
+  },
+  {
+    "query": "build an apptainer image with open mpi 5 that works tightly integrated with OCS",
+    "should_trigger": true
+  },
+  {
+    "query": "qrsh inside my container says it can't open libmunge.so.2",
+    "should_trigger": true
+  },
+  {
+    "query": "run the openfoam docker image on 4 nodes of our gridware cluster",
+    "should_trigger": true
+  },
+  {
+    "query": "multi-node container job on GCS with accounting on every node",
+    "should_trigger": true
+  },
+  {
+    "query": "start a 3-node OCS cluster in docker",
+    "should_trigger": false
+  },
+  {
+    "query": "add a parallel environment named mpi with fill_up",
+    "should_trigger": false
+  },
+  {
+    "query": "test how the PE spreads slots of an MPI job in the sandbox, no containers",
+    "should_trigger": false
+  },
+  {
+    "query": "run an apptainer image on my laptop",
+    "should_trigger": false
+  },
+  {
+    "query": "submit a singularity MPI job to our slurm cluster",
+    "should_trigger": false
+  },
+  {
+    "query": "write a Dockerfile for my go service",
+    "should_trigger": false
+  },
+  {
+    "query": "deploy a container to kubernetes",
+    "should_trigger": false
+  },
+  {
+    "query": "nextflow config for grid engine",
+    "should_trigger": false
+  }
+]

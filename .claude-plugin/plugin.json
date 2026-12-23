@@ -2,7 +2,7 @@
   "name": "open-cluster-scheduler-sandbox",
   "displayName": "Open Cluster Scheduler Sandbox",
   "version": "0.1.0",
-  "description": "Disposable Open Cluster Scheduler (formerly known as Sun Grid Engine) and Gridware Cluster Scheduler test clusters in Docker, with agent skills to create them, configure queues and resources, rehearse configuration changes and upgrades, and run HPC, EDA, bioinformatics and MPI test workloads.",
+  "description": "Disposable Open Cluster Scheduler (formerly known as Sun Grid Engine) and Gridware Cluster Scheduler test clusters in Docker, with agent skills to create them, configure queues and resources, rehearse configuration changes and upgrades, and run HPC, EDA, bioinformatics and MPI test workloads, including multi-node MPI jobs from Apptainer images.",
   "author": {
     "name": "HPC-Gridware",
     "url": "https://www.hpc-gridware.com"

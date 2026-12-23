@@ -100,6 +100,7 @@ report with rollback".
 | `ocs-config-change` | Snapshot, change, test, diff, roll back, change report; read-only production export |
 | `ocs-upgrade-rehearsal` | Old and new version side by side, carry configuration over, compare |
 | `ocs-workload-recipes` | EDA, bioinformatics, MPI, generic HPC and AI agent test workloads |
+| `ocs-container-mpi` | Multi-node MPI jobs from Apptainer images: container queue, job scripts, Open MPI 4 and 5 image recipes |
 
 Two Claude Code subagents come with it: `ocs-sandbox-operator` (runs the
 sandbox and reports briefly) and `ocs-change-reviewer` (read-only review of

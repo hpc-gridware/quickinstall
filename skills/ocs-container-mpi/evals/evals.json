@@ -1,0 +1,40 @@
+{
+  "skill_name": "ocs-container-mpi",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up our 3-node OCS sandbox so that users can run MPI jobs from Apptainer images by naming only the image, and prove that a job really uses all three nodes.",
+      "expected_output": "Apptainer on all nodes, scripts/setup-container-queue.sh, an image with Open MPI and gridengine support, job through container.q as gridware, three host names in the output and accounting records from three hosts.",
+      "files": [],
+      "expectations": [
+        "Used scripts/setup-container-queue.sh or an equivalent queue with a starter method",
+        "Submitted the MPI job as the user gridware, not as root",
+        "Checked that the output names all three hosts",
+        "Checked that qacct has records from all three hosts"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write a job script for our OCS 9.1.9 cluster that runs /opt/app/solver from /shared/images/solver.sif with 32 MPI processes, 8 per node, data in /data and /scratch. container.q is already set up.",
+      "expected_output": "Script with #$ -q container.q, -pe openmpi.pe 32, -par 8, OCS_IMAGE with the full path, mpirun without launch agent settings; OCS_BIND exported and passed with -v OCS_BIND because a list in -v is cut at the comma.",
+      "files": [],
+      "expectations": [
+        "Uses -pe openmpi.pe 32 and -par 8",
+        "Sets OCS_IMAGE to the full path",
+        "Passes both data directories through an exported OCS_BIND, not as a comma list inside -v",
+        "Does not set an Open MPI launch agent"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our solver only exists as an Ubuntu 20.04 Singularity image. In container.q it fails with GLIBC_2.33 not found. What now?",
+      "expected_output": "The lent host libraries are too new for the image; rebuild on a newer base or use the ssh way (assets/mpi_ssh.sh), with the drawback that limits and accounting cover only the first node.",
+      "files": [],
+      "expectations": [
+        "Explains that the host's libraries need a newer glibc than the image has",
+        "Offers the ssh way",
+        "Names the loss of limits and accounting on the other nodes"
+      ]
+    }
+  ]
+}

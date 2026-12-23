@@ -97,6 +97,8 @@ when built with gridengine support (`ompi_info | grep gridengine`); if not,
 it falls back to ssh, which is not tight integration (no accounting, no
 cleanup). Report which one ran.
 
+Solver in an Apptainer image, no MPI on the hosts: `ocs-container-mpi` skill.
+
 ## Checks
 
 - Layout: `$PE_HOSTFILE` content matches the allocation rule.
@@ -105,4 +107,7 @@ cleanup). Report which one ran.
 - Accounting: `qacct -j <id>` `granted_pe`, `slots`; tight integration
   adds per-task records when the PE has `accounting_summary FALSE`.
 - Cleanup: after `qdel`, no leftover processes on the workers
-  (`cluster.sh exec --node ocs-worker1 -- 'pgrep -a -u gridware'`).
+  (`cluster.sh exec --node ocs-worker1 -- 'pgrep -a -u gridware'`). Exception:
+  Open MPI ranks on the workers survive `qdel` in the sandbox, which has no
+  systemd (seen on 9.1.9, also with `ENABLE_ADDGRP_KILL=true`). On hosts with
+  systemd none were left. Remove them by hand in the sandbox.

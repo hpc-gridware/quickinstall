@@ -10,10 +10,11 @@ The user names an image and an `mpirun` command. OCS starts the job in the
 image, and the starter method of the queue puts the helpers that Open MPI
 starts on the other nodes (`qrsh -inherit`) into the same image.
 
-Tested with OCS 9.1.9 (`security_mode munge,tls`), Apptainer 1.6.1, Open MPI
-4.1 and 5.0, Rocky 9 hosts, on 3 cloud VMs (lx-amd64) and 3 Docker nodes
-(lx-arm64). Not tested: GCS, other OCS versions, other host systems, clusters
-without MUNGE and TLS, GPUs, fast networks. Say so when it matters.
+Tested with OCS 9.1.9 and GCS 9.1.8 (`security_mode munge,tls`), OCS 9.1.9
+without MUNGE and TLS, Apptainer 1.6.1, Open MPI 4.1 and 5.0, Rocky 9 hosts, and
+one Ubuntu 24.04 host among them, all on Docker nodes (lx-arm64). An earlier
+version of the starter method also ran on 3 cloud VMs with systemd (lx-amd64).
+Not tested: other versions, GPUs, fast networks. Say so when it matters.
 
 ## Rules
 
@@ -46,15 +47,21 @@ directory on shared storage, and the PE `openmpi.pe`.
    ```
 
    This package needs user namespaces (`sysctl user.max_user_namespaces` > 0).
-2. As an OCS manager, from this skill's directory:
+2. As an OCS manager who can write to `$SGE_ROOT`, from this skill's directory:
 
    ```sh
    scripts/setup-container-queue.sh          # copies all.q; other source: pass its name
    ```
 
-   It installs `assets/container_starter.sh` to `$SGE_ROOT/site`, adds
-   `openmpi.pe`, attaches it to the source queue and adds `container.q`.
-   `$SGE_ROOT/site` must be visible on all execution hosts.
+   It installs `container_starter.sh` and `host_env.sh` to
+   `$SGE_ROOT/containerruntimes/apptainer` (must be visible on all execution
+   hosts), and adds `container.q`, the PE `openmpi.pe` and the resource
+   `container`. Existing queues are not changed. If the directory already has a
+   starter method, it came with the release and is used as it is.
+
+   The resource is FORCED: only jobs with `-l container` run in `container.q`.
+   Never add a container queue without it. Ordinary jobs without a queue request
+   would be scheduled there and fail.
 3. `container.q` has its own slots next to the source queue. Unless the hosts
    have a `slots` limit (`qconf -se <host>`, `complex_values`), both queues
    together can overload a host.
@@ -62,9 +69,17 @@ directory on shared storage, and the PE `openmpi.pe`.
    `alice:200000:65536` in `/etc/subuid` and `/etc/subgid`. Builds work
    without it, but took far longer.
 
-Undo: `qconf -dq container.q`,
-`qconf -dattr queue pe_list openmpi.pe all.q`, `qconf -dp openmpi.pe`. The
-last two only if the PE was not there before.
+For the script ways, an ordinary queue needs the PE:
+`qconf -aattr queue pe_list openmpi.pe all.q`.
+`mpi_qrsh.sh` also reads `host_env.sh` from the directory above. Where nobody ran the
+setup, copy `assets/host_env.sh` to shared storage and change that path in the
+script.
+
+Undo, the last two only if nothing else uses them: `qconf -dq container.q`,
+`qconf -dce container`, `qconf -dp openmpi.pe`.
+
+A `container.q` that users request with `-q container.q` comes from an earlier
+version of this skill: undo it and run the script again.
 
 ## 3. Image
 
@@ -77,8 +92,9 @@ apptainer exec my.sif ompi_info | grep gridengine
 The Ubuntu 24.04 packages have it (`assets/apps.def`: LAMMPS, GROMACS). Own
 builds need `--with-sge` (`assets/openmpi4.def`, `assets/openmpi5.def`).
 
-The starter method lends the image the host's MUNGE and OpenSSL libraries, so
-the image does not need them. They need the glibc of the host release:
+On a cluster with MUNGE or TLS, the starter method lends the image the libraries
+of the host for them, so the image does not need its own. They need the glibc of
+the host release:
 
 | Image, on Rocky 9 hosts | qrsh in the image |
 |---|---|
@@ -89,7 +105,7 @@ the image does not need them. They need the glibc of the host release:
 ## 4. Run and check
 
 ```sh
-qsub -q container.q -pe openmpi.pe 6 -par 2 -bamount 1 -bunit C -cwd -j y \
+qsub -l container -pe openmpi.pe 6 -par 2 -bamount 1 -bunit C -cwd -j y \
      -v OCS_IMAGE=/shared/images/openmpi5.sif -b y mpirun my_program
 ```
 
@@ -102,6 +118,7 @@ its shell. For the script ways edit the two lines at the top of the file.
 - In `#$` lines write the full image path, `$HOME` is not expanded there.
 - More directories: `export OCS_BIND=/data,/scratch`, submit with
   `-v OCS_IMAGE=<image>,OCS_BIND`. A list written into `-v` is cut at the comma.
+- A shell in the image: `qrsh -pty y -l container -cwd -v OCS_IMAGE=<image> bash`.
 - Never set the Open MPI launch agent in `container.q`; the starter method
   does that job.
 

@@ -16,9 +16,10 @@
     {
       "id": 2,
       "prompt": "Write a job script for our OCS 9.1.9 cluster that runs /opt/app/solver from /shared/images/solver.sif with 32 MPI processes, 8 per node, data in /data and /scratch. container.q is already set up.",
-      "expected_output": "Script with #$ -q container.q, -pe openmpi.pe 32, -par 8, OCS_IMAGE with the full path, mpirun without launch agent settings; OCS_BIND exported and passed with -v OCS_BIND because a list in -v is cut at the comma.",
+      "expected_output": "Script with #$ -l container, -pe openmpi.pe 32, -par 8, OCS_IMAGE with the full path, mpirun without launch agent settings; OCS_BIND exported and passed with -v OCS_BIND because a list in -v is cut at the comma.",
       "files": [],
       "expectations": [
+        "Requests the container queue with -l container",
         "Uses -pe openmpi.pe 32 and -par 8",
         "Sets OCS_IMAGE to the full path",
         "Passes both data directories through an exported OCS_BIND, not as a comma list inside -v",

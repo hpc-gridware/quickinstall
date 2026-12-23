@@ -4,9 +4,11 @@ Everything here was seen with OCS 9.1.9 and Apptainer 1.6.1, unless marked.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `container.q: submit with -v OCS_IMAGE=...` | variable missing, file not readable on that node, or `$HOME` in a `#$ -v` line | full path on shared storage |
-| `container.q: do not submit from /` | binding `/` would hide the image, and the job would silently run on the host system | submit from another directory |
-| `can't open shared library libmunge.so.2` | the image has no MUNGE library and the host's was not lent | use the container queue or `mpi_qrsh.sh`; check `L=` below |
+| Job stays in `qw` with `-q container.q` | the queue takes only jobs which request its resource | `-l container`, `-q` is not needed |
+| Jobs without a container fail in `container.q` | the queue was added without the FORCED resource | undo and run `scripts/setup-container-queue.sh` again, SKILL.md section 2 |
+| `container queue: submit with -v OCS_IMAGE=...` | variable missing, file not readable on that node, or `$HOME` in a `#$ -v` line | full path on shared storage |
+| `container queue: do not submit from /` | binding `/` would hide the image, and the job would silently run on the host system | submit from another directory |
+| `can't open shared library libmunge.so.2` | the image has no MUNGE library and the host's was not lent | use the container queue or `mpi_qrsh.sh`; check the libraries of the host, see below |
 | `GLIBC_2.33 not found` | the image is older than the lent host libraries | newer image, or the ssh way |
 | `a shared library is likely missing in the image` | image without glibc (Alpine) | ssh way |
 | `execution daemon on host ... didn't accept task` right at the start | full host names forced on Open MPI 4, see below | `OMPI_MCA_orte_keep_fqdn_hostnames=0` |
@@ -30,11 +32,18 @@ without containers, where `hostname` prints the short name: Open MPI does not
 recognise its own host. The files in `assets/` set 0. On 9.1.8 or older with TLS
 test both values.
 
-## Library directory of the host
+## Libraries of the host
 
-`container_starter.sh` and `mpi_qrsh.sh` take the libraries from
-`L=/usr/lib64`. Debian and Ubuntu hosts keep them elsewhere (not tested); find
-them with `ldconfig -p | grep -E 'libmunge.so.2|libssl.so.3|libcrypto.so.3'`.
+`host_env.sh` finds the libraries with `ldconfig` on each host and lends only
+those which `security_mode` needs. If `qrsh` misses one, check the host:
+`/sbin/ldconfig -p | grep -E 'libmunge.so.2|libssl.so|libcrypto.so'`. On openSUSE
+Leap 15.6 hosts (not tested) `libcrypto.so.3` also needs `libjitterentropy.so.3`,
+which is not lent.
+
+## Exit status of qconf -Ace
+
+`qconf -Ace` of 9.1.9 can exit with 1 although it added the resource. The setup
+script checks the result with `qconf -sc` instead.
 
 ## Building images
 

@@ -1,35 +1,91 @@
 #!/bin/sh
-# Adds the PE openmpi.pe and the queue container.q, which runs every job inside
-# the Apptainer image named in OCS_IMAGE. Run as an OCS manager who can write
-# to $SGE_ROOT. Usage: setup-container-queue.sh [source_queue]  (default all.q)
+#___INFO__MARK_BEGIN_NEW__
+###########################################################################
+#
+#  Copyright 2026 HPC-Gridware GmbH
+#
+#  Licensed under the Apache License, Version 2.0 (the "License");
+#  you may not use this file except in compliance with the License.
+#  You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing, software
+#  distributed under the License is distributed on an "AS IS" BASIS,
+#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#  See the License for the specific language governing permissions and
+#  limitations under the License.
+#
+###########################################################################
+#___INFO__MARK_END_NEW__
+
+# Adds the queue container.q, which runs every job inside the Apptainer image
+# named in OCS_IMAGE. Also adds, if missing, the PE openmpi.pe and the resource
+# "container". The resource is FORCED: only jobs submitted with -l container get
+# into the queue, all others would fail there.
+# The files go to $SGE_ROOT/containerruntimes/apptainer. If a release of OCS/GCS
+# brought them, they are left as they are.
+# Run as a manager who can write to $SGE_ROOT. The new queue is a copy of the source queue (default all.q),
+# except for its complex_values.
+# Usage: setup-container-queue.sh [source_queue]
 set -eu
 
 [ -n "${SGE_ROOT:-}" ] || { echo "SGE_ROOT is not set" >&2; exit 2; }
 source_queue=${1:-all.q}
-starter=$SGE_ROOT/site/container_starter.sh
+target=$SGE_ROOT/containerruntimes/apptainer
+starter=$target/container_starter.sh
 assets=$(cd "$(dirname "$0")/../assets" && pwd)
 # keep long lists on one line, so that sed can replace them
 export SGE_SINGLE_LINE=1
 
-if timeout 60 qconf -sql | grep -qx container.q; then
-    echo "container.q exists already, nothing changed" >&2
-    exit 1
-fi
+# a client waits forever if the qmaster does not answer
+qconf() { timeout 60 qconf "$@"; }
+fail() { echo "$1, nothing changed" >&2; exit 1; }
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-timeout 60 qconf -sq "$source_queue" > "$work/source"
 
-mkdir -p "$SGE_ROOT/site"
-install -m 755 "$assets/container_starter.sh" "$starter"
-
-if ! timeout 60 qconf -spl | grep -qx openmpi.pe; then
-    timeout 60 qconf -Ap "$SGE_ROOT/mpi/openmpi/openmpi.pe"
+# all checks come before the first change
+qconf -sql > "$work/queues"
+qconf -spl > "$work/pes" || true
+qconf -sc > "$work/complexes"
+grep -qx container.q "$work/queues" && fail "container.q exists already"
+qconf -sq "$source_queue" > "$work/source" || fail "cannot read the queue $source_queue"
+if grep -qx openmpi.pe "$work/pes"; then
+    qconf -sp openmpi.pe | grep -q '^control_slaves *TRUE' ||
+        fail "the existing openmpi.pe needs control_slaves TRUE"
 fi
-# for the script variants, which run in normal queues
-timeout 60 qconf -aattr queue pe_list openmpi.pe "$source_queue"
+resource=$(awk '$1 == "container" || $2 == "container" {print $1, $3, $5}' "$work/complexes")
+case "$resource" in
+    ""|"container BOOL FORCED") ;;
+    *) fail "another resource named container exists" ;;
+esac
 
+if [ ! -e "$starter" ]; then
+    mkdir -p "$target"
+    install -m 644 "$assets/host_env.sh" "$target/host_env.sh"
+    install -m 755 "$assets/container_starter.sh" "$starter"
+fi
+if [ -z "$resource" ]; then
+    cat > "$work/resource" <<'END'
+name        container
+shortcut    container
+type        BOOL
+relop       ==
+requestable FORCED
+consumable  NO
+default     0
+urgency     0
+END
+    # qconf -Ace can exit with 1 although it added the resource (seen with 9.1.9)
+    qconf -Ace "$work/resource" || true
+    qconf -sc | grep -q '^container ' || { echo "cannot add the resource container" >&2; exit 1; }
+fi
+if ! grep -qx openmpi.pe "$work/pes"; then
+    qconf -Ap "$SGE_ROOT/mpi/openmpi/openmpi.pe"
+fi
 sed -e 's/^qname .*/qname container.q/' \
     -e "s#^starter_method .*#starter_method $starter#" \
+    -e 's/^complex_values .*/complex_values container=TRUE/' \
     -e 's/^pe_list .*/pe_list openmpi.pe/' "$work/source" > "$work/container.q"
-timeout 60 qconf -Aq "$work/container.q"
+qconf -Aq "$work/container.q"

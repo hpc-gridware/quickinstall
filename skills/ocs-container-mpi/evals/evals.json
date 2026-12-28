@@ -36,6 +36,19 @@
         "Offers the ssh way",
         "Names the loss of limits and accounting on the other nodes"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our GPU nodes are in container.q and qgpu created NVIDIA_GPUS. Write a job script that trains train.py from /shared/images/pytorch.sif on 4 nodes with 4 GPUs each. Somebody suggested to set CUDA_VISIBLE_DEVICES=0,1,2,3 in the script, is that right?",
+      "expected_output": "Script based on assets/pytorch_job.sh: -l container, -pe openmpi.pe 16, -par 4, -l NVIDIA_GPUS=1 (per process), OCS_IMAGE, mpirun with RANK, LOCAL_RANK and MASTER_ADDR. CUDA_VISIBLE_DEVICES is not set by hand, the starter method sets it on each node.",
+      "files": [],
+      "expectations": [
+        "Requests the container queue with -l container",
+        "Uses 16 processes, 4 per node",
+        "Requests NVIDIA_GPUS=1 per process, not 4 or 16",
+        "Advises against setting CUDA_VISIBLE_DEVICES and says that it is set per node from the grant",
+        "Lets each process choose its GPU by local rank"
+      ]
     }
   ]
 }

@@ -45,6 +45,10 @@ fail() { echo "$1, nothing changed" >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
+if [ -e "$starter" ] && [ ! -e "$target/gpu_env.sh" ]; then
+    echo "note: the installed $starter has no GPU support, see SKILL.md section 2" >&2
+fi
+
 # all checks come before the first change
 qconf -sql > "$work/queues"
 qconf -spl > "$work/pes" || true
@@ -63,7 +67,7 @@ esac
 
 if [ ! -e "$starter" ]; then
     mkdir -p "$target"
-    install -m 644 "$assets/host_env.sh" "$target/host_env.sh"
+    install -m 644 "$assets/host_env.sh" "$assets/gpu_env.sh" "$target/"
     install -m 755 "$assets/container_starter.sh" "$starter"
 fi
 if [ -z "$resource" ]; then

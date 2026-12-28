@@ -4,7 +4,9 @@ Everything here was seen with OCS 9.1.9 and Apptainer 1.6.1, unless marked.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Job stays in `qw` with `-q container.q` | the queue takes only jobs which request its resource | `-l container`, `-q` is not needed |
+| Job stays in `qw` with `-q container.q` | the queue takes only jobs which request its resource | add `-l container` |
+| Some of several identical parallel jobs run in `container.q` without asking, and fail | scheduler problem CS-3735, seen in 9.1.9 | `-q all.q`, or the queue they belong to |
+| Some of several identical container jobs run in another queue, `mpirun` or the program is not found | the same problem, other queue order | `-l container -q container.q` |
 | Jobs without a container fail in `container.q` | the queue was added without the FORCED resource | undo and run `scripts/setup-container-queue.sh` again, SKILL.md section 2 |
 | `container queue: submit with -v OCS_IMAGE=...` | variable missing, file not readable on that node, or `$HOME` in a `#$ -v` line | full path on shared storage |
 | `container queue: do not submit from /` | binding `/` would hide the image, and the job would silently run on the host system | submit from another directory |
@@ -15,6 +17,11 @@ Everything here was seen with OCS 9.1.9 and Apptainer 1.6.1, unless marked.
 | `ORTE was unable to reliably start one or more daemons` | general message; the cause is in the lines above it | fix that cause |
 | `mount source ... active_jobs/... doesn't exist` | a spool path of the first node was handed to the others | do not put `$SGE_JOB_SPOOL_DIR` into `APPTAINER_BIND` in a script; `mpi_qrsh.sh` copies the host file |
 | `stat .../job_scripts/<id>: no such file` | the directory of the job script is not bound | use the current `container_starter.sh` |
+| All processes on one node, more than requested | Open MPI without Grid Engine support, starter method without the list of nodes | current `container_starter.sh`, SKILL.md section 2 |
+| Program finds no GPU | not requested, no driver on the host, or the resource map has another name | `-l NVIDIA_GPUS=1`; `container_gpu.conf`, SKILL.md section 5 |
+| Second node uses the wrong GPU | `CUDA_VISIBLE_DEVICES` of the first node handed over by Open MPI | container queue with `gpu_env.sh` |
+| `the ids of ... must be numbers` | ids like `gpu0` in the resource map | use the numbers of the GPUs |
+| `request either ... or ..., not both` | NVIDIA and AMD GPUs in one job | request one of them |
 | Only one record in `qacct`, processes in `user.slice` | Open MPI used ssh | `ompi_info \| grep gridengine` in the image; not `mpi_ssh.sh` |
 | `Host key verification failed` (ssh way) | the container uses only `~/.ssh/known_hosts` | `ssh-keyscan`, see SKILL.md |
 | Application not found on the other nodes | it sets its environment in a script (OpenFOAM) | `mpirun -x PATH -x LD_LIBRARY_PATH ...` |

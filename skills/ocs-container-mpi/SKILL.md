@@ -1,6 +1,6 @@
 ---
 name: ocs-container-mpi
-description: Run multi-node MPI jobs from Apptainer (formerly Singularity) container images on Open Cluster Scheduler (OCS, formerly known as Sun Grid Engine / SGE) and Gridware Cluster Scheduler (GCS), with mpirun inside the image and no MPI on the hosts. Covers the admin setup (container queue with a starter method), user job scripts, tight integration with qrsh, the ssh fallback for old images, building Open MPI 4 and 5 images, MUNGE and TLS, data directories and troubleshooting. Use this whenever the user wants to run containers, Apptainer, Singularity or .sif images on a Grid Engine cluster, or an mpirun in a container fails, hangs, stays on one node or falls back to ssh there. Not for running the scheduler itself in Docker (ocs-sandbox-cluster).
+description: Run multi-node MPI jobs from Apptainer (formerly Singularity) container images on Open Cluster Scheduler (OCS, formerly known as Sun Grid Engine / SGE) and Gridware Cluster Scheduler (GCS), with mpirun inside the image and no MPI on the hosts. Covers the admin setup (container queue with a starter method), user job scripts, tight integration with qrsh, the ssh fallback for old images, building Open MPI 4 and 5 images, NVIDIA and AMD GPUs, PyTorch on several nodes, MUNGE and TLS, data directories and troubleshooting. Use this whenever the user wants to run containers, Apptainer, Singularity or .sif images on a Grid Engine cluster, or an mpirun in a container fails, hangs, stays on one node or falls back to ssh there. Not for running the scheduler itself in Docker (ocs-sandbox-cluster).
 license: Apache-2.0
 ---
 
@@ -14,7 +14,10 @@ Tested with OCS 9.1.9 and GCS 9.1.8 (`security_mode munge,tls`), OCS 9.1.9
 without MUNGE and TLS, Apptainer 1.6.1, Open MPI 4.1 and 5.0, Rocky 9 hosts, and
 one Ubuntu 24.04 host among them, all on Docker nodes (lx-arm64). An earlier
 version of the starter method also ran on 3 cloud VMs with systemd (lx-amd64).
-Not tested: other versions, GPUs, fast networks. Say so when it matters.
+GPU selection was tested with real NVIDIA GPUs on OCS 9.1.9 (2 nodes with 2 T4
+each, unmodified PyTorch and LAMMPS images of NVIDIA), and with made-up resource
+maps on GCS 9.1.7.
+Not tested: other versions, AMD GPUs, fast networks. Say so when it matters.
 
 ## Rules
 
@@ -25,6 +28,16 @@ Not tested: other versions, GPUs, fast networks. Say so when it matters.
   editor forms.
 - Jobs run as a normal user. Only the admin setup needs more rights.
 - "It ran" is not proof. Check nodes and accounting (section 4).
+- Always name the queue of a parallel job, and tell the user why. Scheduler
+  problem CS-3735, seen in 9.1.9: when identical parallel jobs start at the same
+  time, the second and later ones can get a queue which does not fit them.
+  - Container jobs: `-l container -q container.q`. With `-l container` alone they
+    can run in another queue, outside the image.
+  - Other parallel jobs on a cluster with `container.q`: `-q all.q`, or the queue
+    they belong to. Otherwise they can run in `container.q` and fail.
+  - Add `#$ -q container.q` to `assets/container_job.sh` and
+    `assets/pytorch_job.sh`. Not needed once the release notes of the installed
+    version list CS-3735 as fixed.
 
 ## 1. Choose the way
 
@@ -53,13 +66,19 @@ directory on shared storage, and the PE `openmpi.pe`.
    scripts/setup-container-queue.sh          # copies all.q; other source: pass its name
    ```
 
-   It installs `container_starter.sh` and `host_env.sh` to
+   It installs `container_starter.sh`, `host_env.sh` and `gpu_env.sh` to
    `$SGE_ROOT/containerruntimes/apptainer` (must be visible on all execution
    hosts), and adds `container.q`, the PE `openmpi.pe` and the resource
    `container`. Existing queues are not changed. If the directory already has a
-   starter method, it came with the release and is used as it is.
+   starter method, it came with the release or an earlier version of this skill
+   and is used as it is. The script prints a note if it has no GPU support
+   (`gpu_env.sh` is missing). To add it, keep a copy of the directory and install
+   `assets/container_starter.sh` (mode 755) and `assets/gpu_env.sh` (mode 644)
+   there; `container.q` stays as it is.
 
    The resource is FORCED: only jobs with `-l container` run in `container.q`.
+   Exception: CS-3735, see Rules. Tell the admin to pass on to all users of
+   parallel jobs that they should name their queue.
    Never add a container queue without it. Ordinary jobs without a queue request
    would be scheduled there and fail.
 3. `container.q` has its own slots next to the source queue. Unless the hosts
@@ -78,12 +97,14 @@ script.
 Undo, the last two only if nothing else uses them: `qconf -dq container.q`,
 `qconf -dce container`, `qconf -dp openmpi.pe`.
 
-A `container.q` that users request with `-q container.q` comes from an earlier
-version of this skill: undo it and run the script again.
+A `container.q` that works with `-q container.q` alone, without `-l container`,
+comes from an earlier version of this skill: undo it and run the script again.
 
 ## 3. Image
 
-It needs Open MPI with Grid Engine support:
+It needs Open MPI 4 or 5. In the container queue it works with and without Grid
+Engine support, the starter method hands over the nodes. `mpi_qrsh.sh`, and a
+starter method without `gpu_env.sh` next to it, need that support:
 
 ```sh
 apptainer exec my.sif ompi_info | grep gridengine
@@ -105,7 +126,7 @@ the host release:
 ## 4. Run and check
 
 ```sh
-qsub -l container -pe openmpi.pe 6 -par 2 -bamount 1 -bunit C -cwd -j y \
+qsub -l container -q container.q -pe openmpi.pe 6 -par 2 -bamount 1 -bunit C -cwd -j y \
      -v OCS_IMAGE=/shared/images/openmpi5.sif -b y mpirun my_program
 ```
 
@@ -137,7 +158,41 @@ Proof of a tight job, for 3 nodes:
 - on a host with systemd, `/proc/<pid>/cgroup` of a process shows
   `ocs.<id>...scope`, not `user.slice`.
 
-## 5. In a sandbox
+## 5. GPUs
+
+The user adds the request, counted per process; 2 GPUs on each of 2 nodes:
+
+```sh
+qsub -l container -q container.q -l NVIDIA_GPUS=1 -pe openmpi.pe 4 -par 2 \
+     -cwd -j y \
+     -v OCS_IMAGE=/shared/images/pytorch.sif -b y mpirun --bind-to none my_gpu_program
+```
+
+- Several nodes need 9.1.7 or newer: older releases can report the GPU ids of
+  another node in `SGE_HGR_<resource>` (CS-2813).
+- On every node `gpu_env.sh` reads `SGE_HGR_<resource>`, lends the driver of the
+  host to the image, and sets `CUDA_VISIBLE_DEVICES` (NVIDIA) or
+  `ROCR_VISIBLE_DEVICES` (AMD). Never set these with `-v` or in a script.
+- No core binding for GPU jobs: no `-bamount`/`-bunit`, and `mpirun --bind-to none`
+  (Open MPI binds by default). The scheduler does not select cores close to the
+  granted GPU, so they could be on another NUMA node.
+- Resource maps: `NVIDIA_GPUS` and `AMD_GPUS`, as `qgpu` creates them, with plain
+  numbers as ids. Other names: the admin sets `nvidia_rsmap=` or `amd_rsmap=` in
+  `$SGE_ROOT/$SGE_CELL/common/container_gpu.conf`.
+- All processes on a node see all GPUs of the job there. The program chooses by
+  local rank (`OMPI_COMM_WORLD_LOCAL_RANK`); PyTorch and most MPI programs do.
+- PyTorch: `assets/pytorch_job.sh` with `assets/train.py`. AMD image:
+  `assets/pytorch-rocm.def`.
+- Outside the container queue the qgpu prolog sets the variables on the first
+  node only. Open MPI hands them to the other nodes, where they can name GPUs of
+  another job.
+
+Proof: per node, compare `SGE_HGR_NVIDIA_GPUS` with `CUDA_VISIBLE_DEVICES`, and
+with the GPU that `nvidia-smi --query-compute-apps=pid,gpu_uuid --format=csv`
+shows on the host. Test on nodes where different ids are free: with equal ids a
+wrong value looks right. `nvidia-smi` in the container ignores the variable.
+
+## 6. In a sandbox
 
 Use a 3-node sandbox (`ocs-sandbox-cluster`), install Apptainer on every node
 as above and copy this skill's `assets/` and `scripts/` into the work dir's

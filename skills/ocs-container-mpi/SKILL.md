@@ -160,7 +160,8 @@ Proof of a tight job, for 3 nodes:
 
 ## 5. GPUs
 
-The user adds the request, counted per process; 2 GPUs on each of 2 nodes:
+The user adds the request, by default counted per slot, so per process; 2 GPUs on
+each of 2 nodes:
 
 ```sh
 qsub -l container -q container.q -l NVIDIA_GPUS=1 -pe openmpi.pe 4 -par 2 \
@@ -168,6 +169,13 @@ qsub -l container -q container.q -l NVIDIA_GPUS=1 -pe openmpi.pe 4 -par 2 \
      -v OCS_IMAGE=/shared/images/pytorch.sif -b y mpirun --bind-to none my_gpu_program
 ```
 
+- Check how the resource counts before you choose the number:
+  `qconf -sc | grep -E 'NVIDIA_GPUS|AMD_GPUS'`, column *consumable*. `YES` (as
+  `qgpu` creates it) is per slot: `-l NVIDIA_GPUS=1` for one GPU per process.
+  `HOST` is per host: request the GPUs of one node, here `-l NVIDIA_GPUS=2`, also
+  in `assets/pytorch_job.sh`. `HOST` suits processes that need one GPU but several
+  slots. Changing it affects all parallel jobs, so ask the admin first. `HOST` is
+  not tested with the container queue.
 - Several nodes need 9.1.7 or newer: older releases can report the GPU ids of
   another node in `SGE_HGR_<resource>` (CS-2813).
 - On every node `gpu_env.sh` reads `SGE_HGR_<resource>`, lends the driver of the
